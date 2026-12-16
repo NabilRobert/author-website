@@ -14,7 +14,7 @@ import type { ImageType } from '../shared/images'
 import { requireSite } from './session'
 import { requireStorage } from './storage'
 import type { AppEnv } from './session'
-import { checkImageAllowance, recordImage } from './image-limits'
+import { checkImageAllowance, isFromHiddenSite, recordImage } from './image-limits'
 export { pruneUnusedImages } from './image-limits'
 
 const IMAGE_NAME = /^[a-z0-9-]+\.(jpg|png|webp)$/
@@ -53,6 +53,7 @@ export const imageServeRoutes = new Hono<AppEnv>()
 imageServeRoutes.get('/images/:name', requireStorage, async (c) => {
   const name = c.req.param('name')
   if (!IMAGE_NAME.test(name)) return c.json({ error: 'There is no such picture.' }, 404)
+  if (await isFromHiddenSite(c.env.DB, `images/${name}`)) return c.json({ error: 'There is no such picture.' }, 404)
   const image = await c.var.storage.get(`images/${name}`)
   if (!image) return c.json({ error: 'There is no such picture.' }, 404)
   return c.body(image.body, 200, {

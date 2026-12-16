@@ -37,6 +37,18 @@ export async function recordImage(db: D1Database, siteId: string, key: string, b
     .run()
 }
 
+/**
+ * Whether an upload belongs to a page that was taken down
+ * (server/node/takedown.ts), so its pictures and PDFs go dark with it.
+ */
+export async function isFromHiddenSite(db: D1Database, key: string): Promise<boolean> {
+  const row = await db
+    .prepare('SELECT s.is_hidden AS isHidden FROM images i JOIN sites s ON s.id = i.site_id WHERE i.key = ?')
+    .bind(key)
+    .first<{ isHidden: number }>()
+  return row?.isHidden === 1
+}
+
 export async function pruneUnusedImages(env: Env, siteId: string, content: SiteContent, now: Date) {
   const inUse = usedImageKeys(content)
   const cutoff = new Date(now.getTime() - UNSAVED_GRACE_MS).toISOString()
