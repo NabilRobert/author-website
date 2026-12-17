@@ -13,7 +13,7 @@ import { FILE_TOO_BIG_MESSAGE, FILE_TYPE, FILE_WRONG_TYPE_MESSAGE, MAX_FILE_BYTE
 import { requireSite } from './session'
 import { requireStorage } from './storage'
 import type { AppEnv } from './session'
-import { checkImageAllowance, recordImage } from './image-limits'
+import { checkImageAllowance, isFromHiddenSite, recordImage } from './image-limits'
 
 const FILE_NAME = /^[a-z0-9-]+\.pdf$/
 // Room for the multipart wrapping around a file at the size limit.
@@ -54,6 +54,7 @@ export const fileServeRoutes = new Hono<AppEnv>()
 fileServeRoutes.get('/files/:name', requireStorage, async (c) => {
   const name = c.req.param('name')
   if (!FILE_NAME.test(name)) return c.json({ error: 'There is no such file.' }, 404)
+  if (await isFromHiddenSite(c.env.DB, `files/${name}`)) return c.json({ error: 'There is no such file.' }, 404)
   const file = await c.var.storage.get(`files/${name}`)
   if (!file) return c.json({ error: 'There is no such file.' }, 404)
   return c.body(file.body, 200, {

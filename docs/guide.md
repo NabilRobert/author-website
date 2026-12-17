@@ -354,7 +354,10 @@ The menu (`src/components/layout/SiteHeader.vue`) lists the pages whose
   the server's memory; saving a site and uploads have their own limits.
 - **Report and takedown**: a visitor reports a page (`server/reports.ts`);
   Arthur gets an email (`REPORTS_EMAIL`, at most 10 a day) and can hide the
-  page with `takedown-cli.mjs` (`server/node/takedown.ts`).
+  page with `takedown-cli.mjs` (`server/node/takedown.ts`). Its pictures and
+  PDFs stop being served too (`server/image-limits.ts: isFromHiddenSite`);
+  they are cached for a year, so a copy Cloudflare already holds needs a
+  cache purge.
 - **Email quota**: Resend's free plan sends 100 emails a day. Contact
   messages stop at 40 a day across all sites and report notices at 10, so
   sign-up and reset codes always have room.

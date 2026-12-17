@@ -68,6 +68,12 @@ describe('GET /api/files/<name>', () => {
     expect(response.headers.get('Content-Security-Policy')).toBe('sandbox')
   })
 
+  it('stops serving the files of a page that was taken down', async () => {
+    const { key } = (await (await upload(pdfOf())).json()) as { key: string }
+    await api.db.prepare("UPDATE sites SET is_hidden = 1 WHERE name = 'mara'").run()
+    expect((await api.request(`/api/${key}`)).status).toBe(404)
+  })
+
   it('answers 404 for a name that is not a stored file', async () => {
     expect((await api.request('/api/files/..%2Fimages%2Fx.pdf')).status).toBe(404)
     expect((await api.request('/api/files/nothing-here.pdf')).status).toBe(404)

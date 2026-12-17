@@ -109,6 +109,12 @@ describe('GET /api/images/<name>', () => {
     expect(response.status).toBe(404)
   })
 
+  it('stops serving the pictures of a page that was taken down', async () => {
+    const key = await uploadedKey(fileOf(PNG_START, 'image/png'))
+    await api.db.prepare("UPDATE sites SET is_hidden = 1 WHERE name = 'mara'").run()
+    expect((await api.request(`/api/${key}`)).status).toBe(404)
+  })
+
   it('serves only picture names, not other files in the bucket', async () => {
     await api.env.IMAGES?.put('images/notes.html', '<script>alert(1)</script>')
     const response = await api.request('/api/images/notes.html')
