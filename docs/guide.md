@@ -489,9 +489,9 @@ The menu (`src/components/layout/SiteHeader.vue`) lists the pages whose
 - **Add a field to a block:** give it a `.default(…)` in
   `shared/blocks.ts`. Blocks are stored as JSON, so sites saved before the
   field existed don't have it; without a default they would fail to load.
-- **Deploy or change the Cloudflare setup:** the checklist at the end of
-  the README; bindings live in `wrangler.toml`, security headers in
-  `public/_headers`.
+- **Deploy or change the Cloudflare setup:** bindings live in
+  `wrangler.toml` (secrets are encrypted settings on the Pages project),
+  security headers in `public/_headers`.
 - **Change the database tables:** add a new numbered file in `migrations/`
   (never edit one that has been applied), then update
   `server/content-read.ts` and `server/content-write.ts`.
