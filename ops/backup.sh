@@ -10,9 +10,10 @@
 # (ops/s3-backup-key-policy.json): someone who takes over the server must not
 # be able to destroy the off-site copies along with the site. The bucket
 # expires them itself (ops/s3-lifecycle.json), inside the 14 days the privacy
-# page promises. README, "Backups", has the AWS steps.
+# page promises. Those two files are the whole AWS setup; docs/guide.md,
+# "Nightly backup", shows how the pieces fit together.
 #
-# Run by cron on the host (README, "Backups"):
+# Run by cron on the host:
 #   47 3 * * * $HOME/framed/ops/backup.sh >> $HOME/backups/framed/backup.log 2>&1
 #
 # Settings come from ops/backup.env at run time (copy ops/backup.env.example).

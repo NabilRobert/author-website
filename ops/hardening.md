@@ -1,7 +1,7 @@
 # Hardening the server in front of Framed
 
 Steps for Arthur, or for the session that looks after the server, after
-Framed is running (README, "Run it on a server"). The app already protects
+Framed is running (ops/compose.yaml). The app already protects
 itself:
 - it caps API request bodies at 64 KB;
 - it believes `CF-Connecting-IP` only from Cloudflare (`server/node/client-ip.ts`);
